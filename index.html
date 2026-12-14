@@ -159,5 +159,16 @@
     <p class="hint">Telegram will open. Tap Join there to get in.</p>
     <p class="note">18+ only. Results are never guaranteed.</p>
   </main>
+  <script>
+  // Leaving straight away cancels Meta's Subscribe request, so open Telegram 0.6s after the click.
+  document.querySelector('.join').addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    var link = this;
+    link.style.pointerEvents = 'none'; // a double tap must not count twice
+    setTimeout(function () { location.href = link.href; }, 600);
+    setTimeout(function () { link.style.pointerEvents = ''; }, 3000);
+  });
+  </script>
 </body>
 </html>
