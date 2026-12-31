@@ -12,12 +12,6 @@
   <link rel="icon" href="logo.jpg">
   <!-- Meta Pixel Code -->
   <script>
-  /* Ad blocker stopped the pixel: the join button then need not wait for it */
-  addEventListener('error', function (e) {
-    if (e.target && /fbevents\.js/.test(e.target.src || '')) window.pixelBlocked = true;
-  }, true);
-  </script>
-  <script>
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -26,14 +20,31 @@
   t.src=v;s=b.getElementsByTagName(e)[0];
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('set', 'autoConfig', false, '1094825270300320'); // no automatic SubscribedButtonClick
-  fbq('init', '1094825270300320');
+  fbq('set', 'autoConfig', false, '1686377776315499'); // no automatic SubscribedButtonClick
+  fbq('init', '1686377776315499');
   fbq('track', 'PageView');
   </script>
   <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1094825270300320&ev=PageView&noscript=1"
+  src="https://www.facebook.com/tr?id=1686377776315499&ev=PageView&noscript=1"
   /></noscript>
   <!-- End Meta Pixel Code -->
+  <!-- MetaTrack: gives each visitor a personal invite link and sends Subscribe to Meta for every real join request.
+       Do not send Subscribe from this page or from a Meta rule as well, or each join counts twice. -->
+  <script src="https://meta-track-production.up.railway.app/mt.js" data-channel="fhcaposw" async></script>
+  <script>
+  // Join taps made before the tracker has loaded wait for it (3 s at most), so they also get a personal link.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="t.me/"]');
+    if (!a || window.MetaTrack) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var href = a.href, t = Date.now();
+    (function wait() {
+      if (window.MetaTrack) return window.MetaTrack.join(href);
+      if (Date.now() - t > 3000) { location.href = href; return; }
+      setTimeout(wait, 100);
+    })();
+  }, true);
+  </script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,800&text=ANJETanjet&display=swap">
   <style>
@@ -165,35 +176,5 @@
     <p class="hint">Telegram will open. Tap Join there to get in.</p>
     <p class="note">18+ only. Results are never guaranteed.</p>
   </main>
-  <script>
-  /* Subscribe is sent from here, so it does not depend on Meta's cached pixel settings.
-     This pixel also has a Meta rule for the text "Join the channel". The button says
-     "Join on Telegram" so that rule does not fire too and count each join twice.
-     Telegram opens once Subscribe has finished sending, after 4 seconds at most. */
-  document.querySelector('.join').addEventListener('click', function (e) {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    var link = this, watcher, gone = false;
-    function go() {
-      if (gone) return;
-      gone = true;
-      if (watcher) watcher.disconnect();
-      location.href = link.href;
-    }
-    link.style.pointerEvents = 'none'; // a double tap must not count twice
-    link.style.opacity = '.7';
-    setTimeout(function () { link.style.pointerEvents = link.style.opacity = ''; }, 6000);
-    try {
-      watcher = new PerformanceObserver(function (list) {
-        list.getEntries().forEach(function (r) {
-          if (/facebook\.com\/tr/.test(r.name) && /[?&]ev=Subscribe(&|$)/.test(r.name)) setTimeout(go, 50);
-        });
-      });
-      watcher.observe({ entryTypes: ['resource'] });
-    } catch (err) { /* very old browser: the time limit below opens Telegram */ }
-    setTimeout(go, window.fbq && !window.pixelBlocked ? 4000 : 100);
-    if (window.fbq) fbq('track', 'Subscribe');
-  });
-  </script>
 </body>
 </html>
